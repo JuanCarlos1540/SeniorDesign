@@ -1,0 +1,76 @@
+#include <Wire.h>
+#include <Arduino.h>
+#include <Adafruit_INA219.h>
+#include <LiquidCrystal.h>
+/*
+// INA219 uses I²C (SDA=D2, SCL=D1)
+Adafruit_INA219 ina219;
+
+// LCD pins: RS=D3, E=D4, D4=D5, D5=D6, D6=D7, D7=D8
+LiquidCrystal lcd(D3, D4, D5, D6, D7, D8);
+
+void setup() {
+  Serial.begin(9600);
+
+  // Start I²C for INA219
+  Wire.begin(D2, D1);
+  ina219.begin();
+
+  // Initialize LCD
+  lcd.begin(16, 2);
+  lcd.print("INA219 Starting...");
+  delay(1000);
+  lcd.clear();
+}
+
+void loop() {
+  float voltage = ina219.getBusVoltage_V();
+  float current = ina219.getCurrent_mA();
+  float power = ina219.getPower_mW();
+
+  // Print to Serial (optional)
+  Serial.print("V: "); Serial.print(voltage); Serial.print(" V, ");
+  Serial.print("I: "); Serial.print(current); Serial.print(" mA, ");
+  Serial.print("P: "); Serial.print(power); Serial.println(" mW");
+
+  // Display on LCD
+  lcd.setCursor(0, 0);
+  lcd.print("V:"); lcd.print(voltage, 2); lcd.print("V ");
+  lcd.setCursor(0, 1);
+  lcd.print("I:"); lcd.print(current, 1); lcd.print("mA ");
+
+  delay(1000);
+}
+*/
+
+// INA219 instance
+Adafruit_INA219 ina219;
+
+void setup() {
+  Serial.begin(9600);
+  delay(100);
+
+  // Initialize I²C (D2 = SDA, D1 = SCL on NodeMCU)
+  Wire.begin(D2, D1);
+
+  // Initialize INA219
+  if (!ina219.begin()) {
+    Serial.println("Failed to find INA219 chip");
+    while (1) { delay(10); }
+  }
+
+  Serial.println("INA219 sensor ready");
+}
+
+void loop() {
+  float busVoltage = ina219.getBusVoltage_V();   // Voltage on V- (load side)
+  float current_mA = ina219.getCurrent_mA();     // Current in mA
+  float power_mW   = ina219.getPower_mW();       // Power in mW
+
+  Serial.print("Bus Voltage:   "); Serial.print(busVoltage); Serial.println(" V");
+  Serial.print("Current:       "); Serial.print(current_mA); Serial.println(" mA");
+  Serial.print("Power:         "); Serial.print(power_mW); Serial.println(" mW");
+  Serial.println("-----------------------------");
+
+  delay(1000);
+}
